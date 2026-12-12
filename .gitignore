@@ -1,0 +1,16 @@
+.env*
+!.env.example
+.venv/
+cache/
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
+*.sqlite
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+work/
+outputs/
+

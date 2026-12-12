@@ -1,0 +1,2 @@
+"""Talent Market Scout application."""
+
