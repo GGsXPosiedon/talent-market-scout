@@ -2,6 +2,9 @@
 
 A human-in-the-loop market research agent for turning a hiring request into a short, evidence-backed snapshot of job ads, pay disclosures, requested skills, and hiring outlook.
 
+## DEPLOYED LINK
+https://talent-market-scout-ten.vercel.app/
+
 ## Status
 
 The MVP graph, API integration, analysis path, UI, deterministic tests, sample runs, and assessment write-up are in place. It uses Python, FastAPI, LangGraph, LangChain, Gemini, and the Adzuna job-search API. Credentials are configured locally and are never stored in source files.
