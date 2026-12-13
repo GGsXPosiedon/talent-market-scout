@@ -88,6 +88,54 @@ class FakeModel:
 
 
 class GraphFlowTests(unittest.TestCase):
+    def test_clear_request_skips_clarification_pause_without_live_api(self):
+        temp_dir = tempfile.TemporaryDirectory(dir="work")
+        self.addCleanup(temp_dir.cleanup)
+        old_cache_path, old_usage_path = jobs.CACHE_PATH, jobs.CACHE_USAGE_PATH
+        jobs.CACHE_PATH = Path(temp_dir.name) / "cache.json"
+        jobs.CACHE_USAGE_PATH = Path(temp_dir.name) / "usage.json"
+        self.addCleanup(setattr, jobs, "CACHE_PATH", old_cache_path)
+        self.addCleanup(setattr, jobs, "CACHE_USAGE_PATH", old_usage_path)
+
+        created = datetime.now(timezone.utc).isoformat()
+        payload = {"count": 20, "results": [{
+            "id": f"clear-test-{index}",
+            "title": "Software Engineer",
+            "description": "Build software systems.",
+            "company": {"display_name": f"Example {index % 3}"},
+            "location": {"display_name": "Austin, Texas"},
+            "redirect_url": f"https://example.test/jobs/clear-{index}",
+            "created": created,
+            "salary_is_predicted": "0",
+        } for index in range(20)]}
+
+        fake_model = FakeModel()
+        # The fake's second intake response represents a clear, specific request.
+        fake_model.intake_calls = 1
+        env = patch.dict(os.environ, {
+            "ADZUNA_APP_ID": "test-app",
+            "ADZUNA_APP_KEY": "test-key",
+            "ADZUNA_TOTAL_CALL_BUDGET": "2",
+            "ADZUNA_CACHE_TTL_SECONDS": "21600",
+        })
+        env.start()
+        self.addCleanup(env.stop)
+
+        with patch.object(graph_module, "make_model", return_value=fake_model), \
+             patch.object(jobs.requests, "get", return_value=FakeResponse(payload)) as request:
+            graph = graph_module.build_graph()
+            completed = graph.invoke(
+                {"original_request": "Software Engineer, Austin, Texas"},
+                {"configurable": {"thread_id": "clear-request-test"}},
+            )
+
+        self.assertNotIn("__interrupt__", completed)
+        self.assertIn("brief", completed)
+        self.assertEqual(completed["request"]["role"], "Software Engineer")
+        self.assertEqual(completed["analysis"]["posting_count"], 20)
+        self.assertEqual(completed["api_calls_used"], 1)
+        self.assertEqual(request.call_count, 1)
+
     def test_ambiguous_request_pauses_then_resumes_same_thread_without_live_api(self):
         temp_dir = tempfile.TemporaryDirectory(dir="work")
         self.addCleanup(temp_dir.cleanup)

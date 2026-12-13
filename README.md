@@ -4,7 +4,7 @@ A human-in-the-loop market research agent for turning a hiring request into a sh
 
 ## Status
 
-The MVP graph, API integration, analysis path, UI, deterministic tests, sample runs, and assessment write-up are in place. It uses Python, LangGraph, LangChain, Streamlit, Gemini, and the Adzuna job-search API. Credentials are configured locally and are never stored in source files.
+The MVP graph, API integration, analysis path, UI, deterministic tests, sample runs, and assessment write-up are in place. It uses Python, FastAPI, LangGraph, LangChain, Gemini, and the Adzuna job-search API. Credentials are configured locally and are never stored in source files.
 
 ## What it does
 
@@ -19,6 +19,7 @@ The graph is explicit: `intake -> (clarify) -> plan_search -> fetch_postings -> 
 ## Requirements
 
 - Python 3.11 or newer
+- Node.js 24.x LTS with npm (used for the React frontend build; tested with Node 24 and npm 11)
 - A Gemini API key
 - Adzuna app ID and app key
 
@@ -45,10 +46,22 @@ Never commit `.env`. The assessment PDF must also stay out of the public reposit
 ## Run
 
 ```powershell
-streamlit run streamlit_app.py
+cd frontend
+npm install
+npm run build
+cd ..
+python -m uvicorn app.api:app --host 127.0.0.1 --port 8000
 ```
 
+Open `http://127.0.0.1:8000`. The development server serves the built React app and its JSON API from the same origin.
+
 Try a clear request such as `Data Analyst, Bengaluru`, then an ambiguous one such as `Engineer, Texas` to see the clarification pause. A valid API key is required for a real market run.
+
+## Frontend
+
+The React/TypeScript frontend is built with Vite and Tailwind and served by FastAPI. It sends JSON requests to `POST /api/scout`; when the graph pauses for clarification, it resumes the same thread through `POST /api/scout/{thread_id}/resume`. The GSAP/WebGL Scatter List lives in `frontend/src/components/ui/scatter-list.tsx` and respects reduced-motion preferences. `frontend/components.json` keeps the shadcn-style `components/ui` convention. The Python graph and its tool integrations remain the source of market data and workflow state.
+
+Build the frontend after changing its sources. FastAPI serves the compiled bundle from `frontend/dist` when that folder exists.
 
 ## Tests
 
@@ -57,6 +70,12 @@ python -m unittest discover -s tests -v
 ```
 
 The suite uses mocked Adzuna responses for the tool and graph flow; it does not call Gemini or Adzuna or consume API quota.
+
+```powershell
+cd frontend
+npm run typecheck
+npm run build
+```
 
 ## Configuration
 
@@ -82,7 +101,7 @@ The suite uses mocked Adzuna responses for the tool and graph flow; it does not 
 - Confidence uses evidence-count thresholds: 50 or more postings is High, 15–49 is Medium, and fewer than 15 is Low. These thresholds are a practical reporting rule, not a statistical confidence interval.
 - Salary statistics use employer-disclosed pay only and require compatible currency and a known pay period. Predicted salary estimates are excluded from disclosure share. The Adzuna search response does not consistently provide a period, so the app leaves salary comparisons unavailable instead of guessing.
 - Listing counts are a snapshot of one API search. They do not establish candidate supply, true labor-market demand, or time-to-fill.
-- In-memory checkpointing supports pause/resume while the Streamlit process stays alive. It is not durable across process restarts.
+- In-memory checkpointing supports pause/resume while the FastAPI process stays alive. It is not durable across process restarts or shared across multiple workers.
 
 ## Project layout
 
@@ -93,10 +112,11 @@ app/
   graph.py      # StateGraph, nodes, routes, checkpointer, and brief rendering
   jobs.py       # Adzuna API and LangChain tool
   schemas.py    # Typed state and Pydantic contracts
-streamlit_app.py
+app/api.py      # FastAPI routes and static React hosting
 samples/
 docs/
 tests/           # Deterministic unit and mocked graph-flow tests
+frontend/        # React app, Tailwind styles and Vite build
 ```
 
 The one-page architecture write-up is `docs/writeup.md`; `docs/demo-script.md` is a recording guide. The assessment requires a public GitHub repository and a 2–3 minute video; those need to be published/recorded separately.

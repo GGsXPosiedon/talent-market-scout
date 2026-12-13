@@ -6,7 +6,7 @@ The agent uses a typed LangGraph `StateGraph` to turn a hiring request into a tr
 
 ## Human in the loop
 
-For an ambiguous request, intake asks up to three targeted questions. LangGraph `interrupt()` pauses the graph, and Streamlit resumes that same thread with `Command(resume=...)` and the same thread ID. Clear requests skip the pause. The in-memory checkpointer supports this flow while the app process stays alive.
+For an ambiguous request, intake asks up to three targeted questions. LangGraph `interrupt()` pauses the graph. The React app sends the answer to FastAPI, which resumes that same thread with `Command(resume=...)` and the same thread ID. Clear requests skip the pause. The in-memory checkpointer supports this flow while the API process stays alive.
 
 ## Accuracy and limits
 

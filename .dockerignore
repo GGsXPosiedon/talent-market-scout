@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+cache/
+.git/
+.venv/
+__pycache__/
+*.py[cod]
+frontend/node_modules/
+frontend/dist/
+work/
+outputs/
+tests/
+samples/
+docs/
+Joveo_Talent_Agent_Assessment.pdf

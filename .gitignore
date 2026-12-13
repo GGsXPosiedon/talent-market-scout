@@ -1,10 +1,12 @@
 .env*
 !.env.example
 .venv/
+node_modules/
+frontend/node_modules/
+frontend/dist/
 cache/
 __pycache__/
 *.py[cod]
-.streamlit/secrets.toml
 *.sqlite
 .pytest_cache/
 .ruff_cache/
@@ -13,4 +15,5 @@ dist/
 *.egg-info/
 work/
 outputs/
+Joveo_Talent_Agent_Assessment.pdf
 

@@ -2,10 +2,11 @@
 
 ## Before recording
 
-1. Activate the project environment and run `streamlit run streamlit_app.py`.
-2. Check `.env` locally; never show it or type keys on screen.
-3. Keep `cache/` so the project request counter persists. Leave “Reuse cached Adzuna results” selected unless you want a fresh search and have calls available.
-4. Close unrelated tabs and keep the assessment PDF out of the recording.
+1. Build the frontend with `cd frontend; npm install; npm run build`, then return to the project root and run `python -m uvicorn app.api:app --host 127.0.0.1 --port 8000`.
+2. Open `http://127.0.0.1:8000` and check that the UI loads.
+3. Check `.env` locally; never show it or type keys on screen.
+4. Keep `cache/` so the project request counter persists. Leave “Reuse cached Adzuna results” selected unless you want a fresh search and have calls available.
+5. Close unrelated tabs and keep the assessment PDF out of the recording.
 
 ## Suggested narration and flow
 
