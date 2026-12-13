@@ -121,3 +121,31 @@ frontend/        # React app, Tailwind styles and Vite build
 
 The one-page architecture write-up is `docs/writeup.md`; `docs/demo-script.md` is a recording guide. The assessment requires a public GitHub repository and a 2–3 minute video; those need to be published/recorded separately.
 
+## Assessment submission files
+
+- `README.md` explains the project, setup, configuration, and how to run it.
+- `.env.example` lists the required settings with placeholders. Keep your real `.env` local and do not commit it.
+- `samples/` contains both required runs as JSON and Markdown briefs:
+  - `clear_request.json` and `clear_request.md` (`Data Analyst, Bengaluru`).
+  - `ambiguous_request.json` and `ambiguous_request.md` (`Engineer, Texas`); the JSON and this README record the exact clarification questions and answer, alongside the generated brief.
+- Submit the public GitHub repository URL in the assessment form.
+
+### Live integration check — 2026-12-13
+
+One end-to-end ambiguous-request session exercised Gemini and Adzuna. The result files are [`samples/ambiguous_request.json`](samples/ambiguous_request.json) and [`samples/ambiguous_request.md`](samples/ambiguous_request.md).
+
+**Request:** `Engineer, Texas`
+
+**Clarifying questions asked by Gemini:**
+
+1. What specific type of engineering role are you hiring for (e.g., software, civil, mechanical)?
+2. Which city or metropolitan area in Texas are you targeting for this position?
+
+**Answer used to resume the same graph thread:** `Software Engineer roles in Austin, Texas; any seniority; no industry restriction.`
+
+**API and workflow results:** Gemini returned the clarification questions, resumed the thread, and produced a structured market brief. Adzuna returned HTTP 200 on one fresh request: 50 ads were fetched and 32 passed the title relevance filter for analysis. No cached Adzuna results were used. The tracked Adzuna counter moved from 6 to 7 calls.
+
+**Generated summary:** “The Austin, Texas job market for Software Engineers features 32 active postings primarily distributed across major enterprises and technology firms like Oracle, IBM, Charles Schwab, and dbt Labs. Demand spans multiple specializations including wireless communication systems, full-stack development, and AI-integrated tooling, with prevalent skill requirements in C/C++, Python, Java, TypeScript, and React. Disclosed salary data is limited, suggesting a varied range across seniority levels, but listing volume indicates a steady demand for technical talent in the region.”
+
+**Brief results:** The brief covers Software Engineer roles in Austin, Texas, with 32 unique postings. All 32 dated postings were within the last 30 days. The most frequently observed employers were Oracle Corporation, IBM, Charles Schwab, dbt Labs, and DataAnnotation. Python was the most frequently extracted skill. Three postings disclosed pay; 29 additional predicted pay estimates were excluded. The brief labels the outlook **Competitive**, reasoning that the sample indicates steady hiring without signaling an acute shortage. Treat this as a directional snapshot, not a full labor-market count.
+
